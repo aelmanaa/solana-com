@@ -2540,6 +2540,14 @@
         "streamAccounts": {
           "description": "streamAccounts - Registers multiple accounts for streaming from the datasource in one batch",
           "$ref": "#/$defs/RpcResponse16"
+        },
+        "getConfidentialBalance": {
+          "description": "getConfidentialBalance - Decrypts the confidential-transfer balances of a Token-2022 token account",
+          "$ref": "#/$defs/GetConfidentialBalanceResponse"
+        },
+        "deriveConfidentialKeys": {
+          "description": "deriveConfidentialKeys - Derives confidential-transfer keys from the owner's signature",
+          "$ref": "#/$defs/DeriveConfidentialKeysResponse"
         }
       },
       "required": [
@@ -3371,6 +3379,68 @@
         "slotUpdatesSubscribe",
         "voteSubscribe"
       ]
+    },
+    "GetConfidentialBalanceResponse": {
+      "description": "Decrypted confidential-transfer balances of a Token-2022 token account",
+      "type": "object",
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/RpcResponseContext"
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "available": {
+              "description": "The available (spendable) confidential balance, or `null` when no `aesKey` was passed",
+              "type": ["integer", "null"],
+              "format": "uint64",
+              "minimum": 0
+            },
+            "pending": {
+              "description": "The pending (credited but not yet applied) confidential balance, or `null` when no `elgamalSecretKey` was passed",
+              "type": ["integer", "null"],
+              "format": "uint64",
+              "minimum": 0
+            },
+            "pendingBalanceCreditCounter": {
+              "description": "Confidential credits in the pending balance. A non-zero value means an `ApplyPendingBalance` instruction is needed before they count in `available`",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            }
+          },
+          "required": ["available", "pending", "pendingBalanceCreditCounter"]
+        }
+      },
+      "required": ["context", "value"]
+    },
+    "DeriveConfidentialKeysResponse": {
+      "description": "Confidential-transfer keys derived from the owner's signature",
+      "type": "object",
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/RpcResponseContext"
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "elgamalPubkey": {
+              "description": "The ElGamal public key, base-58 encoded. Pass it as `elgamalPubkey` to `surfnet_setTokenAccount`",
+              "type": "string"
+            },
+            "elgamalSecretKey": {
+              "description": "The ElGamal secret key, base-58 encoded. Pass it as `elgamalSecretKey` to `surfnet_getConfidentialBalance`",
+              "type": "string"
+            },
+            "aesKey": {
+              "description": "The AES key, base-58 encoded. Pass it as `aesKey` to both methods",
+              "type": "string"
+            }
+          },
+          "required": ["elgamalPubkey", "elgamalSecretKey", "aesKey"]
+        }
+      },
+      "required": ["context", "value"]
     }
   }
 }

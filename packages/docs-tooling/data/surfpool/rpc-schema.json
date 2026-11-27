@@ -2594,6 +2594,17 @@
         "state": {
           "description": "The new account state (e.g., 'initialized', 'frozen', 'closed').",
           "type": ["string", "null"]
+        },
+        "confidential": {
+          "description": "Configures the Token-2022 confidential-transfer extension on the account: the account is rebuilt configured, approved, and optionally funded, so a test can skip the `ConfigureAccount`, `Deposit` and `ApplyPendingBalance` transactions. Requires `tokenProgram` set to the Token-2022 program. `surfnet_deriveConfidentialKeys` returns both keys.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConfidentialTransferAccountUpdate"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },
@@ -3717,8 +3728,105 @@
           },
           "additionalProperties": false,
           "required": ["disableCheatcode"]
+        },
+        {
+          "description": "Decrypts and returns the confidential-transfer balances of a Token-2022 token account, using the owner's keys. Use it after `surfnet_setTokenAccount` with `confidential`, or after confidential transfers, to assert on balances without client-side ElGamal or AES decryption.",
+          "type": "object",
+          "properties": {
+            "getConfidentialBalance": {
+              "$ref": "#/$defs/GetConfidentialBalance"
+            }
+          },
+          "additionalProperties": false,
+          "required": ["getConfidentialBalance"]
+        },
+        {
+          "description": "Derives an owner's confidential-transfer keys (ElGamal key pair and AES key) from a signature that the owner makes locally, so a test needs no client-side confidential-transfer SDK. The owner's signing key never leaves the client, but the derived secret keys are returned over RPC: use this on a Surfnet only.",
+          "type": "object",
+          "properties": {
+            "deriveConfidentialKeys": {
+              "$ref": "#/$defs/DeriveConfidentialKeys"
+            }
+          },
+          "additionalProperties": false,
+          "required": ["deriveConfidentialKeys"]
         }
       ]
+    },
+    "ConfidentialTransferAccountUpdate": {
+      "type": "object",
+      "properties": {
+        "elgamalPubkey": {
+          "description": "Required. The owner's ElGamal public key (base-58 or base-64, 32 bytes). Confidential amounts are encrypted to this key.",
+          "type": "string"
+        },
+        "aesKey": {
+          "description": "Required. The owner's AES key (base-58 or base-64, 16 bytes). Encrypts the available balance that the owner decrypts.",
+          "type": "string"
+        },
+        "amount": {
+          "description": "The confidential available balance to set. Defaults to 0.",
+          "type": ["integer", "null"],
+          "format": "uint64",
+          "minimum": 0
+        },
+        "approved": {
+          "description": "Whether the account is approved for confidential transfers. Defaults to true.",
+          "type": ["boolean", "null"]
+        },
+        "allowConfidentialCredits": {
+          "description": "Whether the account accepts incoming confidential credits. Defaults to true.",
+          "type": ["boolean", "null"]
+        },
+        "allowNonConfidentialCredits": {
+          "description": "Whether the account accepts incoming non-confidential credits. Defaults to true.",
+          "type": ["boolean", "null"]
+        },
+        "maximumPendingBalanceCreditCounter": {
+          "description": "The maximum pending-balance credit counter. Defaults to 65536.",
+          "type": ["integer", "null"],
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": ["elgamalPubkey", "aesKey"]
+    },
+    "GetConfidentialBalance": {
+      "type": "object",
+      "properties": {
+        "tokenAccount": {
+          "description": "The address of the Token-2022 token account to read, as a base-58 encoded string. The account must carry the confidential-transfer extension.",
+          "type": "string"
+        },
+        "keys": {
+          "description": "The owner's confidential-transfer secrets. Pass at least one: `aesKey` decrypts the available balance, `elgamalSecretKey` decrypts the pending balance.",
+          "$ref": "#/$defs/ConfidentialBalanceKeys"
+        }
+      },
+      "required": ["tokenAccount", "keys"]
+    },
+    "ConfidentialBalanceKeys": {
+      "type": "object",
+      "properties": {
+        "aesKey": {
+          "description": "The owner's AES key (base-58 or base-64, 16 bytes). Decrypts the available balance.",
+          "type": ["string", "null"]
+        },
+        "elgamalSecretKey": {
+          "description": "The owner's ElGamal secret key (base-58 or base-64, 32 bytes), not the public key stored on the account. Decrypts the pending balance.",
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "DeriveConfidentialKeys": {
+      "type": "object",
+      "properties": {
+        "signature": {
+          "description": "The owner's 64-byte Ed25519 signature over the UTF-8 bytes of `solana-conf-bal/v1` followed by a seed, base-58 or base-64 encoded. Use the 32 bytes of the token account address as the seed to scope the keys to that account. The signature is key material: anyone who sees it can derive the same keys.",
+          "type": "string"
+        }
+      },
+      "required": ["signature"]
     }
   }
 }

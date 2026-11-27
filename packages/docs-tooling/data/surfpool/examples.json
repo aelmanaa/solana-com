@@ -1478,6 +1478,42 @@
     "unloadPlugin": {
       "params": ["my-plugin"],
       "note": "Fails with `-32603` (`Plugin 'my-plugin' not found`) if no plugin with that name is loaded."
+    },
+    "surfnet_deriveConfidentialKeys": {
+      "params": [
+        "6o3njgVeDmx9TaFaHn8LbuigZstJQW7M4XMKXDPEXLJ8YQU5Ece7Lfi1Mo1DhG1YbpkXrEMPRsj6XCu2g6qtKd8"
+      ],
+      "result": {
+        "context": {
+          "slot": 121,
+          "apiVersion": "4.3.2"
+        },
+        "value": {
+          "elgamalPubkey": "8h4FxZ1w2SiKhqjFDuXHbLjeB64ZZpET7aRExWtvAmSP",
+          "elgamalSecretKey": "A46nYR37ntXp5DG7TfSncR1LbeeEuDxWh7mcvhu6gAQc",
+          "aesKey": "9EvYkssrrmEHbC1vRu3Ctm"
+        }
+      }
+    },
+    "surfnet_getConfidentialBalance": {
+      "params": [
+        "AfA2PzNUpTZLF3dXSemtYovisxjRXG9ncjpefkiP57Uf",
+        {
+          "aesKey": "9EvYkssrrmEHbC1vRu3Ctm",
+          "elgamalSecretKey": "A46nYR37ntXp5DG7TfSncR1LbeeEuDxWh7mcvhu6gAQc"
+        }
+      ],
+      "result": {
+        "context": {
+          "slot": 121,
+          "apiVersion": "4.3.2"
+        },
+        "value": {
+          "available": 1000000,
+          "pending": 0,
+          "pendingBalanceCreditCounter": 0
+        }
+      }
     }
   },
   "websocket": {
